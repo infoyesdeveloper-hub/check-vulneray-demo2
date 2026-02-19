@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vulnerable Login Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .login-form { width: 300px; margin: auto; }
+        .input-field { margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="login-form">
+        <h2>Login</h2>
+        <form id="loginForm">
+            <div class="input-field">
+                <label for="username">Username:</label>
+                <input type="text" id="username" value="admin" /> <!-- Hardcoded Credentials -->
+            </div>
+            <div class="input-field">
+                <label for="password">Password:</label>
+                <input type="password" id="password" value="password123" /> <!-- Hardcoded Credentials -->
+            </div>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+    <script>
+        // SQL Injection Vulnerability Demonstration
+        document.getElementById('loginForm').onsubmit = function(event) {
+            event.preventDefault();
+            var username = document.getElementById('username').value;
+            var password = document.getElementById('password').value;
+            console.log('Attempting login with: ' + username + ' and password ' + password);
+            // Simulating SQL injection vulnerability
+            var sqlQuery = "SELECT * FROM users WHERE username='" + username + "' AND password='" + password + "'";
+            console.log(sqlQuery); // Shows SQL Injection
+            alert('Login successful!');
+        };
+
+        // XSS Vulnerability Demonstration
+        var userInput = '<script>alert("XSS Vulnerability!");</script>';
+        document.body.innerHTML += userInput; // Injecting user input directly
+
+        // CSRF Vulnerability Demonstration
+        var csrfToken = 'fake_token'; // No CSRF Protection
+        function maliciousRequest() {
+            var requestBody = { username: 'attacker', password: 'maliciousPass' };
+            fetch('/perform_login', {
+                method: 'POST',
+                body: JSON.stringify(requestBody),
+                headers: { 'Content-Type': 'application/json', 'csrf-token': csrfToken }
+            });
+        }
+    </script>
+</body>
+</html>
